@@ -21,6 +21,50 @@ O Gemini usa a biblioteca oficial `google-genai`. Os outros quatro falam o
 "idioma" da OpenAI, então usam a biblioteca `openai` mudando apenas o
 `base_url` e a chave.
 
+## 🔬 Comparador completo: nuvem + modelos locais (`compare_all.py`)
+
+Além dos 5 scripts individuais acima (mantidos como referência didática),
+o repositório tem um **comparador unificado** que roda o mesmo prompt em
+**todos** os provedores configurados de uma vez — incluindo Anthropic
+(Claude) e qualquer modelo local rodando no Ollama (sem custo, sem chave
+real) — e imprime uma tabela comparando tempo de resposta e tokens.
+
+Toda a lista de provedores/modelos fica em [`providers_config.py`](providers_config.py):
+edite, comente (`#`) ou ligue/desligue (`"enabled": True/False`) o que quiser
+testar. Os modelos locais usam o endpoint OpenAI-compatível do Ollama
+(`http://ollama.mecria.local:11434/v1`, ou troque para `http://127.0.0.1:11434/v1`
+se não tiver esse hostname configurado) — não precisam de chave real, qualquer
+texto serve em `OLLAMA_API_KEY`.
+
+```bash
+# instalar dependencia extra (Anthropic)
+pip install -r requirements.txt
+
+# roda todo mundo que estiver "enabled" em providers_config.py
+python compare_all.py
+
+# so os modelos locais (Ollama)
+python compare_all.py --filter local
+
+# so os provedores de nuvem
+python compare_all.py --filter cloud
+
+# filtro por nome (label ou id do modelo)
+python compare_all.py --filter qwen3
+
+# esconde o texto da resposta, mostra so a tabela comparativa
+python compare_all.py --no-body
+
+# usa outro prompt
+python compare_all.py --prompt "explique recursão em uma frase"
+```
+
+> ⚠️ Rodar **todos** os modelos locais de uma vez pode levar vários minutos
+> — modelos de 30B-70B demoram para carregar na GPU, e a maquina pode ter
+> que alternar modelos entre VRAM e RAM (`OLLAMA_MAX_LOADED_MODELS`). Comente
+> as entradas que não quiser testar em `providers_config.py`, ou use
+> `--filter` para rodar um subconjunto.
+
 ## 🚀 Como rodar
 
 ### 1. Clone o repositório
@@ -87,11 +131,15 @@ de tokens.
 | `GROQ_API_KEY` | Groq |
 | `CEREBRAS_API_KEY` | Cerebras |
 | `OPENROUTER_API_KEY` | OpenRouter |
+| `ANTHROPIC_API_KEY` | Anthropic (Claude) — usado só pelo `compare_all.py` |
+| `OLLAMA_API_KEY` | Ollama local — qualquer valor serve, não é validado |
 
 ## 📄 Arquivos extras
 
 - [`hook.html`](hook.html) — página estática usada como abertura/hook do vídeo.
 - [`requirements.txt`](requirements.txt) — dependências do projeto.
+- [`providers_config.py`](providers_config.py) — lista central de provedores/modelos usada pelo `compare_all.py`.
+- [`compare_all.py`](compare_all.py) — comparador unificado (nuvem + locais), ver seção acima.
 
 ## ⚠️ Observações
 
